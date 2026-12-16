@@ -7,6 +7,20 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## Run with Docker
+
+The Docker setup runs Laravel with Apache, MySQL 8.4, a queue worker, and Laravel's scheduler. Docker Desktop (or Docker Engine with the Compose plugin) is required.
+
+1. Copy `.env.docker.example` to `.env.docker` and set unique, long values for `DB_PASSWORD` and `DB_ROOT_PASSWORD`.
+2. Generate an application key with `docker compose --env-file .env.docker run --rm app php artisan key:generate --show`; copy the printed key into `APP_KEY` in `.env.docker`.
+3. Build and start the containers: `docker compose --env-file .env.docker up --build -d`.
+4. Run database migrations: `docker compose --env-file .env.docker exec app php artisan migrate --force`.
+5. Open `http://localhost:8080` (or the port set in `APP_PORT`).
+
+The MySQL data and uploaded public files are stored in Docker volumes and survive container restarts and image rebuilds. Back both up before upgrades or destructive database work. To stop the app, run `docker compose --env-file .env.docker down`; do not add `-v` unless you intend to delete the database and upload volumes.
+
+For public hosting, use a Linux VPS with Docker installed, point a domain to it, and put a TLS-enabled reverse proxy such as Caddy or Nginx in front of the app. Set `APP_URL` to the public HTTPS URL, keep `APP_DEBUG=false`, use strong secrets, and configure production M-Pesa credentials and callback URL. This Compose setup is a practical single-server deployment; it does not configure TLS, automated backups, monitoring, or high availability.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
