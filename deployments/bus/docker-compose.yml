@@ -1,0 +1,57 @@
+# Sambaza supplies each service's environment and secrets from sambaza.yml.
+# Keep configuration out of Compose: no environment, env_file, or interpolation.
+services:
+  db:
+    image: mysql:8.4
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Use a project-specific name so shared proxy networks cannot confuse it with another "web" service.
+  bus-web:
+    image: docker-images.ngash.dev/apps/bus-system:sha-a5de526
+    volumes:
+      - uploads:/var/www/html/storage/app/public
+    expose:
+      - "80"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1/up') === false ? 1 : 0);"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+  nginx:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./mounts/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - uploads:/data/storage:ro
+    expose:
+      - "80"
+    depends_on:
+      - bus-web
+
+  worker:
+    image: docker-images.ngash.dev/apps/bus-system:sha-a5de526
+    command: ["php", "artisan", "queue:work", "--tries=1", "--timeout=90"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  scheduler:
+    image: docker-images.ngash.dev/apps/bus-system:sha-a5de526
+    command: ["php", "artisan", "schedule:work"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  uploads: {}
+  mysql_data: {}

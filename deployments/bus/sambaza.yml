@@ -1,0 +1,113 @@
+version: 2
+project: bus
+app: bus-system
+
+routes:
+  - host: bus-system.ngash.dev
+    service: nginx
+    port: 80
+    public: true
+    websockets: false
+
+env:
+  db:
+    MYSQL_DATABASE: bus_system
+    MYSQL_USER: bus_app
+    MYSQL_PASSWORD: { secret: DB_PASSWORD }
+    MYSQL_ROOT_PASSWORD: { secret: DB_ROOT_PASSWORD }
+
+  bus-web:
+    APP_NAME: "Bus System"
+    APP_ENV: production
+    APP_KEY: { secret: APP_KEY }
+    APP_DEBUG: "false"
+    APP_URL: https://bus-system.ngash.dev
+    LOG_CHANNEL: stderr
+    LOG_LEVEL: warning
+    DB_CONNECTION: mysql
+    DB_HOST: db
+    DB_PORT: 3306
+    DB_DATABASE: bus_system
+    DB_USERNAME: bus_app
+    DB_PASSWORD: { secret: DB_PASSWORD }
+    SESSION_DRIVER: database
+    SESSION_LIFETIME: 120
+    CACHE_STORE: database
+    QUEUE_CONNECTION: database
+    MAIL_MAILER: log
+    DARAJA_BASE_URL: https://sandbox.safaricom.co.ke
+    DARAJA_CONSUMER_KEY: { secret: DARAJA_CONSUMER_KEY }
+    DARAJA_CONSUMER_SECRET: { secret: DARAJA_CONSUMER_SECRET }
+    DARAJA_SHORTCODE: { secret: DARAJA_SHORTCODE }
+    DARAJA_PASSKEY: { secret: DARAJA_PASSKEY }
+    DARAJA_TRANSACTION_TYPE: CustomerPayBillOnline
+    DARAJA_CALLBACK_URL: https://bus-system.ngash.dev/payments/mpesa/callback
+
+  worker:
+    APP_NAME: "Bus System"
+    APP_ENV: production
+    APP_KEY: { secret: APP_KEY }
+    APP_DEBUG: "false"
+    APP_URL: https://bus-system.ngash.dev
+    LOG_CHANNEL: stderr
+    LOG_LEVEL: warning
+    DB_CONNECTION: mysql
+    DB_HOST: db
+    DB_PORT: 3306
+    DB_DATABASE: bus_system
+    DB_USERNAME: bus_app
+    DB_PASSWORD: { secret: DB_PASSWORD }
+    SESSION_DRIVER: database
+    CACHE_STORE: database
+    QUEUE_CONNECTION: database
+    MAIL_MAILER: log
+    DARAJA_BASE_URL: https://sandbox.safaricom.co.ke
+    DARAJA_CONSUMER_KEY: { secret: DARAJA_CONSUMER_KEY }
+    DARAJA_CONSUMER_SECRET: { secret: DARAJA_CONSUMER_SECRET }
+    DARAJA_SHORTCODE: { secret: DARAJA_SHORTCODE }
+    DARAJA_PASSKEY: { secret: DARAJA_PASSKEY }
+    DARAJA_TRANSACTION_TYPE: CustomerPayBillOnline
+    DARAJA_CALLBACK_URL: https://bus-system.ngash.dev/payments/mpesa/callback
+
+  scheduler:
+    APP_NAME: "Bus System"
+    APP_ENV: production
+    APP_KEY: { secret: APP_KEY }
+    APP_DEBUG: "false"
+    APP_URL: https://bus-system.ngash.dev
+    LOG_CHANNEL: stderr
+    LOG_LEVEL: warning
+    DB_CONNECTION: mysql
+    DB_HOST: db
+    DB_PORT: 3306
+    DB_DATABASE: bus_system
+    DB_USERNAME: bus_app
+    DB_PASSWORD: { secret: DB_PASSWORD }
+    SESSION_DRIVER: database
+    CACHE_STORE: database
+    QUEUE_CONNECTION: database
+    MAIL_MAILER: log
+    DARAJA_BASE_URL: https://sandbox.safaricom.co.ke
+    DARAJA_CONSUMER_KEY: { secret: DARAJA_CONSUMER_KEY }
+    DARAJA_CONSUMER_SECRET: { secret: DARAJA_CONSUMER_SECRET }
+    DARAJA_SHORTCODE: { secret: DARAJA_SHORTCODE }
+    DARAJA_PASSKEY: { secret: DARAJA_PASSKEY }
+    DARAJA_TRANSACTION_TYPE: CustomerPayBillOnline
+    DARAJA_CALLBACK_URL: https://bus-system.ngash.dev/payments/mpesa/callback
+
+storage:
+  uploads: {}
+
+resources:
+  bus-web: { memory: 512m, cpus: 1.0 }
+  worker: { memory: 256m, cpus: 0.5 }
+  scheduler: { memory: 128m, cpus: 0.25 }
+  db: { memory: 1g, cpus: 1.0 }
+  nginx: { memory: 128m, cpus: 0.25 }
+
+healthcheck:
+  url: https://bus-system.ngash.dev/up
+  timeout: 120
+
+on_failure: rollback
+database: false
